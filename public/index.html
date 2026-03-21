@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encurtador de URL Premium</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="background-animation"></div>
+    
+    <main class="container">
+        <div class="glass-card">
+            <header>
+                <h1>Encurta<span>URL</span></h1>
+                <p>O jeito mais elegante e rápido de simplificar seus links.</p>
+            </header>
+            
+            <form id="shortenForm" class="shorten-form">
+                <div class="input-group">
+                    <input type="url" id="urlInput" placeholder="Cole seu link longo aqui (https://...)" required>
+                    <button type="submit" id="submitBtn">
+                        <span class="btn-text">Encurtar</span>
+                        <div class="loader hidden"></div>
+                    </button>
+                </div>
+                <p id="errorMsg" class="error-msg hidden"></p>
+            </form>
+
+            <div id="resultArea" class="result-area hidden">
+                <h2>Seu link está pronto!</h2>
+                <div class="result-box">
+                    <a id="shortUrlLabel" href="#" target="_blank" class="short-url"></a>
+                    <button id="copyBtn" class="copy-btn" aria-label="Copiar link" title="Copiar link">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                    </button>
+                </div>
+                <p id="copyFeedback" class="feedback-msg">Copiado para a área de transferência!</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
