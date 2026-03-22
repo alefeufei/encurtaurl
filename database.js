@@ -1,12 +1,12 @@
-import { kv } from '@vercel/kv';
+import { sql } from '@vercel/postgres';
 
 // Get URL by ID
 export const getUrl = async (id) => {
   try {
-    const data = await kv.hgetall(`url:${id}`);
-    return data;
+    const { rows } = await sql`SELECT * FROM urls WHERE id = ${id}`;
+    return rows[0];
   } catch (error) {
-    console.error('KV Get Error:', error);
+    console.error('Postgres Get Error:', error);
     throw error;
   }
 };
@@ -14,16 +14,24 @@ export const getUrl = async (id) => {
 // Save new URL
 export const saveUrl = async (id, originalUrl) => {
   try {
-    const urlData = {
-      id,
-      original_url: originalUrl,
-      clicks: 0,
-      created_at: new Date().toISOString()
-    };
-    await kv.hset(`url:${id}`, urlData);
-    return urlData;
+    // Ensure table exists (safe in Postgres)
+    await sql`
+      CREATE TABLE IF NOT EXISTS urls (
+        id TEXT PRIMARY KEY,
+        original_url TEXT NOT NULL,
+        clicks INTEGER DEFAULT 0,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `;
+
+    const { rows } = await sql`
+      INSERT INTO urls (id, original_url)
+      VALUES (${id}, ${originalUrl})
+      RETURNING *
+    `;
+    return rows[0];
   } catch (error) {
-    console.error('KV Save Error:', error);
+    console.error('Postgres Save Error:', error);
     throw error;
   }
 };
@@ -31,12 +39,13 @@ export const saveUrl = async (id, originalUrl) => {
 // Increment click count
 export const incrementClicks = async (id) => {
   try {
-    await kv.hincrby(`url:${id}`, 'clicks', 1);
+    await sql`UPDATE urls SET clicks = clicks + 1 WHERE id = ${id}`;
   } catch (error) {
-    console.error('KV Increment Error:', error);
+    console.error('Postgres Increment Error:', error);
     throw error;
   }
 };
 
-export default kv;
+export default sql;
+
 
