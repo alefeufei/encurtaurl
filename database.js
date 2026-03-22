@@ -1,53 +1,42 @@
-import sqlite3 from 'sqlite3';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { kv } from '@vercel/kv';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const dbPath = join(__dirname, 'database.sqlite');
-
-// Initialize the database connection
-const db = new sqlite3.Database(dbPath, (err) => {
-  if (err) {
-    console.error('Error opening database', err.message);
-  } else {
-    // Create urls table if it doesn't exist
-    db.run(`
-      CREATE TABLE IF NOT EXISTS urls (
-        id TEXT PRIMARY KEY,
-        original_url TEXT NOT NULL,
-        clicks INTEGER DEFAULT 0,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )
-    `);
+// Get URL by ID
+export const getUrl = async (id) => {
+  try {
+    const data = await kv.hgetall(`url:${id}`);
+    return data;
+  } catch (error) {
+    console.error('KV Get Error:', error);
+    throw error;
   }
-});
-
-// Helper functions for Promises
-export const getUrl = (id) => {
-  return new Promise((resolve, reject) => {
-    db.get('SELECT * FROM urls WHERE id = ?', [id], (err, row) => {
-      if (err) reject(err);
-      else resolve(row);
-    });
-  });
 };
 
-export const saveUrl = (id, originalUrl) => {
-  return new Promise((resolve, reject) => {
-    db.run('INSERT INTO urls (id, original_url) VALUES (?, ?)', [id, originalUrl], function (err) {
-        if (err) reject(err);
-        else resolve({ id, original_url: originalUrl });
-    });
-  });
+// Save new URL
+export const saveUrl = async (id, originalUrl) => {
+  try {
+    const urlData = {
+      id,
+      original_url: originalUrl,
+      clicks: 0,
+      created_at: new Date().toISOString()
+    };
+    await kv.hset(`url:${id}`, urlData);
+    return urlData;
+  } catch (error) {
+    console.error('KV Save Error:', error);
+    throw error;
+  }
 };
 
-export const incrementClicks = (id) => {
-  return new Promise((resolve, reject) => {
-    db.run('UPDATE urls SET clicks = clicks + 1 WHERE id = ?', [id], function (err) {
-      if (err) reject(err);
-      else resolve();
-    });
-  });
+// Increment click count
+export const incrementClicks = async (id) => {
+  try {
+    await kv.hincrby(`url:${id}`, 'clicks', 1);
+  } catch (error) {
+    console.error('KV Increment Error:', error);
+    throw error;
+  }
 };
 
-export default db;
+export default kv;
+
