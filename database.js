@@ -46,6 +46,20 @@ export const incrementClicks = async (id) => {
   }
 };
 
+// Get recent URLs up to limit
+export const getRecentUrls = async (limit = 100) => {
+  try {
+    const { rows } = await sql`
+      SELECT id, original_url, clicks, created_at
+      FROM urls
+      ORDER BY created_at DESC
+      LIMIT ${limit}
+    `;
+    return rows;
+  } catch (error) {
+    console.error('Postgres Get Recent Error:', error);
+    throw error;
+  }
+};
+
 export default sql;
-
-

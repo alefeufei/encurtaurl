@@ -3,7 +3,7 @@ import cors from 'cors';
 import { nanoid } from 'nanoid';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { getUrl, saveUrl, incrementClicks } from './database.js';
+import { getUrl, saveUrl, incrementClicks, getRecentUrls } from './database.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -43,6 +43,25 @@ app.post('/api/shorten', async (req, res) => {
   }
 });
 
+// Get recent 100 URLs with click counts
+app.get('/api/urls', async (req, res) => {
+  try {
+    const urls = await getRecentUrls(100);
+    const protocol = req.protocol;
+    const host = req.get('host');
+
+    const formattedUrls = urls.map(u => ({
+      ...u,
+      shortUrl: `${protocol}://${host}/${u.id}`
+    }));
+
+    res.json(formattedUrls);
+  } catch (error) {
+    console.error('Error fetching recent URLs:', error);
+    res.status(500).json({ error: 'Erro ao buscar lista de URLs' });
+  }
+});
+
 // Redirect short URL
 app.get('/:shortId', async (req, res) => {
   const { shortId } = req.params;
@@ -62,9 +81,10 @@ app.get('/:shortId', async (req, res) => {
   }
 });
 
-// app.listen(PORT, () => {
-//   console.log(`Server running on http://localhost:${PORT}`);
-// });
+if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
 
 export default app;
-
